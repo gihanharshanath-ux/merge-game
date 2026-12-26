@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merge Game - Drop, Merge &amp; Reach Level 500+!</title>
+  <meta name="description" content="Merge Game is a relaxing number-merge puzzle game. Drop blocks, merge equal numbers, and climb past Level 500. Free on Android.">
+  <style>
+    :root {
+      --bg: #0f1220;
+      --bg-soft: #171a2b;
+      --card: #1e2238;
+      --text: #e8eaf6;
+      --muted: #a8adc9;
+      --accent: #5b8cff;
+      --accent-2: #7b5bff;
+      --green: #37d67a;
+      --border: #2a2f4a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ---------- Nav ---------- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 18, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      letter-spacing: 0.3px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+      background:
+        radial-gradient(900px 380px at 50% -60px, rgba(91, 140, 255, 0.22), transparent 70%),
+        linear-gradient(180deg, #12162a 0%, var(--bg) 100%);
+    }
+    .app-icon {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      margin: 0 auto 22px;
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 14px 40px rgba(91, 140, 255, 0.35);
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 2.9rem);
+      margin: 0 0 10px;
+      letter-spacing: -0.5px;
+    }
+    .tagline {
+      font-size: clamp(1rem, 2.6vw, 1.2rem);
+      color: var(--accent);
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+    .hero p.lead {
+      max-width: 620px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+    }
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--green);
+      color: #05230f;
+      font-weight: 700;
+      font-size: 1.02rem;
+      padding: 14px 28px;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(55, 214, 122, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-download:hover {
+      transform: translateY(-2px);
+      text-decoration: none;
+      box-shadow: 0 14px 34px rgba(55, 214, 122, 0.36);
+    }
+    .hero-note {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* ---------- Sections ---------- */
+    section { padding: 52px 0; }
+    section + section { border-top: 1px solid var(--border); }
+
+    h2 {
+      font-size: clamp(1.4rem, 3.6vw, 1.75rem);
+      margin: 0 0 8px;
+      letter-spacing: -0.3px;
+    }
+    .section-sub {
+      color: var(--muted);
+      margin: 0 0 28px;
+      max-width: 700px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card .icon {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    ul.clean {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+    ul.clean li { margin-bottom: 8px; }
+    ul.clean li strong { color: var(--text); }
+
+    /* ---------- Steps ---------- */
+    ol.steps {
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 14px;
+    }
+    ol.steps li {
+      counter-increment: step;
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px 16px 62px;
+    }
+    ol.steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+    }
+    ol.steps li span { color: var(--muted); }
+
+    /* ---------- Tables ---------- */
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      font-size: 0.95rem;
+    }
+    th, td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #232842;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+    td.cost { color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+    /* ---------- Daily rewards ---------- */
+    .rewards {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+    .reward {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .reward .day {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .reward .prize { font-weight: 600; font-size: 0.92rem; }
+    .reward.day7 {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, #252b4a, var(--card));
+    }
+
+    /* ---------- Screenshots ---------- */
+    .shots {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+    .shot {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .shot img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      background: #12152a;
+    }
+    .shot .caption {
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* ---------- FAQ ---------- */
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::after {
+      content: "+";
+      float: right;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    details[open] summary::after { content: "–"; }
+    details p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* ---------- Tech info ---------- */
+    .spec-list {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .spec {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.93rem;
+    }
+    .spec strong { display: block; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+
+    /* ---------- Footer ---------- */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-soft);
+      padding: 40px 0 30px;
+      font-size: 0.92rem;
+    }
+    .footer-grid {
+      display: grid;
+      gap: 26px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      margin-bottom: 26px;
+    }
+    footer h4 {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+    }
+    footer ul { list-style: none; padding: 0; margin: 0; }
+    footer li { margin-bottom: 8px; }
+    footer a { color: var(--text); }
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .disclosure {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="brand">Merge Game</span>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#modes">Modes</a>
+      <a href="#features">Features</a>
+      <a href="#how-to-play">How to Play</a>
+      <a href="#powerups">Power-Ups</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#faq">FAQ</a>
+      <a href="privacy.html">Privacy</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ 1. HERO ============ -->
+<header class="hero">
+  <div class="wrap">
+    <!-- Replace the letters below with your app icon:
+         <img src="images/icon.png" alt="Merge Game icon" class="app-icon"> -->
+    <div class="app-icon">M</div>
+
+    <h1>Merge Game</h1>
+    <p class="tagline">Drop, Merge &amp; Reach Level 500+!</p>
+
+    <p class="lead">
+      A simple, fast and relaxing number-merge puzzle game. Drop blocks into the grid,
+      merge matching numbers, and climb through hundreds of levels — no account, no sign-up,
+      just pure gameplay.
+    </p>
+
+    <!-- REPLACE the href below with your Google Play Store link (or your closed-testing join link) -->
+    <a class="btn-download" href="https://play.google.com/store/apps/details?id=YOUR_PACKAGE_NAME"
+       target="_blank" rel="noopener noreferrer">
+      ▶ Download on Google Play
+    </a>
+
+    <p class="hero-note">Free to play · Android 7.0+ · No sign-in required</p>
+  </div>
+</header>
+
+<!-- ============ 2. ABOUT ============ -->
+<section id="about">
+  <div class="wrap">
+    <h2>About the Game</h2>
+    <p class="section-sub">A clean, high-contrast number-merge puzzle built for quick sessions and long progress.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="icon">🎯</span>
+        <h3>5 × 7 Grid Puzzle</h3>
+        <p>Drop blocks into a 5 × 7 grid. When two or more blocks with the same number touch, they merge into one bigger number.</p>
+      </div>
+      <div class="card">
+        <span class="icon">✖️</span>
+        <h3>Doubling Numbers</h3>
+        <p>Merged blocks grow as 2 → 4 → 8 → 16 → 32 and so on. Chain-reaction combos let you earn far higher scores in a single drop.</p>
+      </div>
+      <div class="card">
+        <span class="icon">👤</span>
+        <h3>No Account Needed</h3>
+        <p>Play instantly as a Guest Player. Your progress is saved locally on your phone — no sign-in, no email, no password.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. GAME MODES ============ -->
+<section id="modes">
+  <div class="wrap">
+    <h2>Game Modes</h2>
+    <p class="section-sub">Two ways to play — go as far as you can, or beat the clock.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="icon">♾️</span>
+        <h3>Classic Mode</h3>
+        <p>The main endless mode. Clear each level's target block, level up, and keep going as high as you can.</p>
+      </div>
+      <div class="card">
+        <span class="icon">⏱️</span>
+        <h3>Time Attack (60s)</h3>
+        <p>A fast-paced challenge. You have 60 seconds to score as many points as possible before the timer runs out.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. KEY FEATURES ============ -->
+<section id="features">
+  <div class="wrap">
+    <h2>Key Features</h2>
+    <p class="section-sub">Everything you need for a smooth, satisfying merge experience.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="icon">📈</span>
+        <h3>Level 500+ Progression</h3>
+        <p>Large numbers never overflow thanks to a BigInteger-based system, so you can keep climbing well past Level 500.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🔢</span>
+        <h3>Clean Number Formatting</h3>
+        <p>Big values are shown as K, M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc, aa, ab… with high-contrast tile colours that stay readable.</p>
+      </div>
+      <div class="card">
+        <span class="icon">⚡</span>
+        <h3>Smooth Performance</h3>
+        <p>Optimised for budget and mid-range Android phones — low lag, fast drops, responsive taps.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🏅</span>
+        <h3>Player Profile</h3>
+        <p>Track your current level, your highest block and your total gems at a glance.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🏆</span>
+        <h3>Top 5 Leaderboard</h3>
+        <p>Your five best scores are stored right on your device so you can always compare and chase your personal best.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🎛️</span>
+        <h3>Custom Controls</h3>
+        <p>Turn sound effects, background music and vibration on or off from the in-game settings.</p>
+      </div>
+    </div>
+
+    <div class="disclosure">
+      <strong>Advertising notice:</strong> Merge Game is supported by ads served through Google AdMob
+      (banner, interstitial and rewarded ads). Ads may require an internet connection and may use
+      device identifiers such as the Advertising ID. See our
+      <a href="privacy.html">Privacy Policy</a> for full details.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. HOW TO PLAY ============ -->
+<section id="how-to-play">
+  <div class="wrap">
+    <h2>How to Play</h2>
+    <p class="section-sub">Five simple steps and you're merging.</p>
+
+    <ol class="steps">
+      <li>Look at the <strong>NEXT</strong> block and tap the column where you want to drop it.<br><span>Blocks fall to the bottom of the chosen column.</span></li>
+      <li>When two or more blocks with the <strong>same number</strong> meet, they merge into a single larger number.<br><span>2 + 2 → 4, 4 + 4 → 8, 8 + 8 → 16, and so on.</span></li>
+      <li>Trigger <strong>merge combos</strong> — one merge that sets off another — to earn bonus score.</li>
+      <li>Reach the <strong>target block</strong> to level up.<br><span>You get +50 Gems and a random power-up. Small blocks are cleared automatically.</span></li>
+      <li>The game ends when the <strong>grid is full</strong> — or in Time Attack, when the 60-second timer runs out.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 6. OBSTACLE BLOCKS ============ -->
+<section id="obstacles">
+  <div class="wrap">
+    <h2>Special Obstacle Blocks</h2>
+    <p class="section-sub">Starting from Level 4, special blocks appear to make things more interesting.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="icon">🪨</span>
+        <h3>Stone Block</h3>
+        <p>Cannot be merged. You must destroy it with a Hammer or a Bomb.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🧊</span>
+        <h3>Ice Block</h3>
+        <p>Freezes the number inside. Merge blocks next to it to break the ice and release the value.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. POWER-UPS ============ -->
+<section id="powerups">
+  <div class="wrap">
+    <h2>Power-Ups &amp; Boosters</h2>
+    <p class="section-sub">Spend gems to get out of tight spots.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Power-Up</th>
+            <th>Cost</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Undo</strong></td>
+            <td class="cost">50 Gems</td>
+            <td>Reverses your last move.</td>
+          </tr>
+          <tr>
+            <td><strong>Hammer</strong></td>
+            <td class="cost">100 Gems</td>
+            <td>Removes any single block, including Stone.</td>
+          </tr>
+          <tr>
+            <td><strong>Bomb</strong></td>
+            <td class="cost">150 Gems</td>
+            <td>Blows up all blocks in a 3 × 3 area.</td>
+          </tr>
+          <tr>
+            <td><strong>Next-Next Preview</strong></td>
+            <td class="cost">100 Gems / Ad</td>
+            <td>Reveals the block after the next one for 15 minutes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. DAILY REWARDS ============ -->
+<section id="rewards">
+  <div class="wrap">
+    <h2>Daily Rewards</h2>
+    <p class="section-sub">Come back every day for a 7-day reward streak.</p>
+
+    <div class="rewards">
+      <div class="reward"><div class="day">Day 1</div><div class="prize">50 Gems</div></div>
+      <div class="reward"><div class="day">Day 2</div><div class="prize">1 Undo</div></div>
+      <div class="reward"><div class="day">Day 3</div><div class="prize">100 Gems</div></div>
+      <div class="reward"><div class="day">Day 4</div><div class="prize">1 Hammer</div></div>
+      <div class="reward"><div class="day">Day 5</div><div class="prize">200 Gems</div></div>
+      <div class="reward"><div class="day">Day 6</div><div class="prize">1 Bomb</div></div>
+      <div class="reward day7"><div class="day">Day 7</div><div class="prize">500 Gems + 1 Hammer + 1 Bomb</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. SCREENSHOTS ============ -->
+<section id="screenshots">
+  <div class="wrap">
+    <h2>Screenshots</h2>
+    <p class="section-sub">A look at the game in action.</p>
+
+    <!-- REPLACE each src with your real screenshot files, e.g. screenshots/01-main-menu.png -->
+    <div class="shots">
+      <figure class="shot">
+        <img src="screenshots/01-main-menu.png" alt="Merge Game main menu with highest block and mode buttons">
+        <figcaption class="caption">Main Menu — highest block, Classic &amp; Time Attack</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/02-classic-gameplay.png" alt="Classic mode gameplay with merging blocks">
+        <figcaption class="caption">Classic Gameplay — merges happening on the board</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/03-level-up.png" alt="Level up celebration dialog">
+        <figcaption class="caption">Level Up Celebration</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/04-obstacles-powerups.png" alt="Stone and ice blocks with power-ups in use">
+        <figcaption class="caption">Stone / Ice blocks &amp; Power-ups</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/05-rewards-leaderboard.png" alt="Daily rewards and top scores leaderboard">
+        <figcaption class="caption">Daily Rewards &amp; Top Scores</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. TECHNICAL INFO ============ -->
+<section id="technical">
+  <div class="wrap">
+    <h2>Technical Info &amp; Requirements</h2>
+    <p class="section-sub">What the app needs to run.</p>
+
+    <div class="spec-list">
+      <div class="spec"><strong>Platform</strong>Android 7.0 (API 24) and above</div>
+      <div class="spec"><strong>Orientation</strong>Portrait</div>
+      <div class="spec"><strong>Permissions</strong>Internet, Access Network State (for ads), Vibration (haptic feedback)</div>
+      <div class="spec"><strong>Ads</strong>Google AdMob — Banner, Interstitial, Rewarded</div>
+      <div class="spec"><strong>Account</strong>Not required — Guest Player supported</div>
+      <div class="spec"><strong>Data Storage</strong>Progress, scores and settings are saved locally on your device</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. FAQ ============ -->
+<section id="faq">
+  <div class="wrap">
+    <h2>Frequently Asked Questions</h2>
+    <p class="section-sub">Quick answers to the most common questions.</p>
+
+    <details>
+      <summary>Can I play without an internet connection?</summary>
+      <p>Yes. Core gameplay and progress are saved locally, so you can play offline. An internet connection is required for ads and for rewarded rewards.</p>
+    </details>
+
+    <details>
+      <summary>Do I need to log in or create an account?</summary>
+      <p>No. You can play right away as a Guest Player. There is no sign-in, email or password.</p>
+    </details>
+
+    <details>
+      <summary>Are my high scores and level saved?</summary>
+      <p>Yes. Your level, highest block, gems, top 5 scores and settings are stored on your phone. Uninstalling the app will remove this local data.</p>
+    </details>
+
+    <details>
+      <summary>How many levels are there?</summary>
+      <p>You can play through Level 500 and beyond. The game uses a BigInteger-based number system so large values never overflow.</p>
+    </details>
+
+    <details>
+      <summary>How do I remove ads or get more gems?</summary>
+      <p>Gems are earned by leveling up, through daily rewards and through rewarded ads. You can also use the Rewarded Ad option for extras such as the Next-Next preview.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ 12. FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>Merge Game</h4>
+        <p style="color: var(--muted); margin: 0;">
+          A relaxing number-merge puzzle game for Android.
+        </p>
+      </div>
+
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+          <li><a href="privacy.html#data-retention">Data Retention</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Support</h4>
+        <ul>
+          <li><a href="mailto:gihanharshanath@gmail.com">gihanharshanath@gmail.com</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Third-Party Policies</h4>
+        <ul>
+          <li><a href="https://www.google.com/policies/privacy/" target="_blank" rel="noopener noreferrer">Google Play Services</a></li>
+          <li><a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">AdMob</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 MergeGame Dev. All rights reserved.</span>
+      <span>Developed by MergeGame Dev</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
